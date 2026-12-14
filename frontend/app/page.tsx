@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Building2, ArrowRight, Wrench, ShieldCheck, Home } from "lucide-react";
+import Image from "next/image";
+import { Building2, ArrowRight, Wrench, ShieldCheck, Home, CreditCard, Bell, Users, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/app/components/ThemeToggle";
+import BrandLink from "@/app/components/BrandLink";
 import { useAuth } from "@/lib/context/AuthContext";
 
 export default function HomePage() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"owners" | "tenants">("owners");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const ownerSteps = [
     {
@@ -60,41 +63,60 @@ export default function HomePage() {
 
   return (
     <div className="landing-container">
+      <div className="landing-top-scene">
+      <div className="landing-organic-shape" aria-hidden="true" />
       <header className="landing-navbar">
-        <Link href="/" className="landing-logo">
-          <Building2 className="landing-logo-icon" size={28} />
-          <span className="landing-logo-title">Apartment Sewa</span>
-        </Link>
+        <BrandLink
+          className="landing-logo"
+          logoClassName="landing-logo-icon"
+          logoSize={28}
+          nameClassName="landing-logo-title"
+        />
 
-        <nav className="landing-nav-links">
-          <Link href="/" className="landing-nav-link">
+        <button
+          type="button"
+          className="landing-mobile-menu"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          aria-expanded={mobileMenuOpen}
+          aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+        >
+          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+
+        <nav className={`landing-nav-links ${mobileMenuOpen ? "open" : ""}`} aria-label="Main navigation">
+          <Link href="/#home" className="landing-nav-link" onClick={() => setMobileMenuOpen(false)}>
             Home
           </Link>
-          <Link href="#features" className="landing-nav-link">
+          <Link href="/#features" className="landing-nav-link" onClick={() => setMobileMenuOpen(false)}>
             Features
           </Link>
-          <ThemeToggle />
+          <Link href="/#flow" className="landing-nav-link" onClick={() => setMobileMenuOpen(false)}>
+            Workflows
+          </Link>
           {user ? (
-            <Link href="/dashboard" className="landing-login-btn">
+            <Link href="/dashboard" className="landing-login-btn" onClick={() => setMobileMenuOpen(false)}>
               Dashboard
             </Link>
           ) : (
-            <Link href="/login" className="landing-login-btn">
-              Login
-            </Link>
+            <>
+              <Link href="/login" className="landing-nav-link landing-nav-login" onClick={() => setMobileMenuOpen(false)}>
+                Login
+              </Link>
+              <Link href="/register" className="landing-login-btn landing-signup-btn" onClick={() => setMobileMenuOpen(false)}>
+                Sign Up
+              </Link>
+            </>
           )}
+          <ThemeToggle />
         </nav>
       </header>
 
-      <section className="landing-hero">
-        <div className="landing-hero-left">
-          <span className="landing-hero-tag">Apartment Sewa Web Portal</span>
-          <h1 className="landing-hero-title">
-            One shared system for <span>owners and tenants</span>
-          </h1>
+      <section id="home" className="landing-hero">
+        <div className="landing-hero-content">
+          <span className="landing-hero-tag">One home for property operations</span>
+          <h1 className="landing-hero-title">Manage well,<br /><span className="landing-title-accent">enjoy</span> living more.</h1>
           <p className="landing-hero-desc">
-            Login and register lead into the same clean dashboard experience for
-            billing, units, tenants, notices, maintenance, and account settings.
+            Keep units, residents, rent, maintenance, and notices moving together in one clear workspace.
           </p>
           <div className="landing-hero-ctas">
             {user ? (
@@ -106,73 +128,118 @@ export default function HomePage() {
                 <Link href="/register" className="hero-btn-primary">
                   Create Account <ArrowRight size={18} />
                 </Link>
-                <Link href="/login" className="hero-btn-secondary">
-                  Login
+                <Link href="/login" className="hero-link-action">
+                  <span className="hero-action-icon"><ArrowRight size={18} /></span>
+                  <span>Login</span>
                 </Link>
               </>
             )}
           </div>
         </div>
-
-        <div className="landing-hero-right">
-          <img
+        <div className="landing-hero-visual">
+          <Image
             src="/assets/images/login-bg.png"
-            className="landing-hero-img"
-            alt="Apartment Building"
+            alt="Apartment building exterior"
+            width={1920}
+            height={1277}
+            priority
+            sizes="(max-width: 900px) 90vw, 430px"
+            className="landing-building-photo"
           />
+        </div>
+      </section>
+      </div>
+
+      <section id="roles" className="landing-roles-sec">
+        <div className="landing-section-inner">
+          <span className="section-tag">One shared workspace</span>
+          <h2 className="section-title">The right tools for every role</h2>
+          <div className="landing-role-grid">
+            <article className="landing-role-item">
+              <Home size={21} />
+              <h3>Owners</h3>
+              <p>Coordinate units, leases, billing, repairs, and resident communication.</p>
+            </article>
+            <article className="landing-role-item">
+              <Users size={21} />
+              <h3>Tenants</h3>
+              <p>Review balances, make eligible payments, follow notices, and request repairs.</p>
+            </article>
+            <article className="landing-role-item">
+              <ShieldCheck size={21} />
+              <h3>Administrators</h3>
+              <p>Manage platform users and keep account access organized.</p>
+            </article>
+          </div>
         </div>
       </section>
 
       <section id="features" className="landing-features-sec">
-        <span className="section-tag">Same backend, same workflow</span>
-        <h2 className="section-title">
-          A web dashboard features
-        </h2>
+        <div className="landing-section-inner">
+        <span className="section-tag">Property operations</span>
+        <h2 className="section-title">The work of a well-run building, connected</h2>
         <p className="section-desc">
-          The web pages use the same account, billing, tenant, notice, and
-          maintenance flows as the mobile design.
+          A consistent place to handle everyday property tasks, from move-in details to monthly payments.
         </p>
 
         <div className="features-grid">
           <div className="feature-box">
             <div className="feature-icon-wrapper blue">
-              <Home size={24} />
+              <Building2 size={24} />
             </div>
-            <span className="feature-title">Owner Dashboard</span>
+            <span className="feature-title">Unit &amp; Tenant Directory</span>
             <p className="feature-desc">
-              Manage units, tenants, monthly bills, notices, and maintenance
-              updates from the protected web dashboard.
-            </p>
-          </div>
-
-          <div className="feature-box">
-            <div className="feature-icon-wrapper purple">
-              <Wrench size={24} />
-            </div>
-            <span className="feature-title">Tenant Tools</span>
-            <p className="feature-desc">
-              Tenants can view bills, pay dues, request maintenance, read
-              notices, and update account details.
+              Keep apartment details, occupancy, resident contacts, and assignments together.
             </p>
           </div>
 
           <div className="feature-box">
             <div className="feature-icon-wrapper green">
+              <CreditCard size={24} />
+            </div>
+            <span className="feature-title">Monthly Billing &amp; Invoices</span>
+            <p className="feature-desc">
+              Review rent and utility charges with a clear invoice breakdown and payment status.
+            </p>
+          </div>
+
+          <div className="feature-box">
+            <div className="feature-icon-wrapper amber">
+              <Wrench size={24} />
+            </div>
+            <span className="feature-title">Maintenance Tracking</span>
+            <p className="feature-desc">
+              Submit repair requests with evidence and follow progress through resolution.
+            </p>
+          </div>
+
+          <div className="feature-box">
+            <div className="feature-icon-wrapper red">
+              <Bell size={24} />
+            </div>
+            <span className="feature-title">Notices &amp; Notifications</span>
+            <p className="feature-desc">
+              Share building updates and keep important account, billing, and repair alerts visible.
+            </p>
+          </div>
+
+          <div className="feature-box">
+            <div className="feature-icon-wrapper blue">
               <ShieldCheck size={24} />
             </div>
-            <span className="feature-title">Protected Access</span>
+            <span className="feature-title">KYC &amp; Account Security</span>
             <p className="feature-desc">
-              Public login/register pages stay separate from protected dashboard
-              pages through frontend proxy authentication.
+              Submit identity documents and manage account details through protected workflows.
             </p>
           </div>
         </div>
+        </div>
       </section>
 
-      <section className="landing-flow-sec">
-        <span className="section-tag">Role-based experience</span>
+      <section id="flow" className="landing-flow-sec">
+        <span className="section-tag">A clear everyday flow</span>
         <h2 className="section-title">
-          Owners and tenants see the right tools after login
+          Move from the next task to the next step
         </h2>
 
         <div className="flow-tabs-header">
@@ -202,10 +269,9 @@ export default function HomePage() {
       </section>
 
       <section className="landing-cta-banner">
-        <h2 className="cta-title">Continue into Apartment Sewa</h2>
+        <h2 className="cta-title">Bring your property tasks into one place</h2>
         <p className="cta-desc">
-          Register a new account or login to continue with the same visual
-          system used across the dashboard.
+          Start with the account role that fits your work and continue in a secure dashboard.
         </p>
         <div className="cta-buttons">
           {user ? (
@@ -228,16 +294,13 @@ export default function HomePage() {
       <footer className="landing-footer">
         <div className="footer-grid">
           <div className="footer-brand-col">
-            <Link href="/" className="landing-logo">
-              <Building2 className="landing-logo-icon" size={24} />
-              <span className="landing-logo-title" style={{ fontSize: "18px" }}>
-                Apartment Sewa
-              </span>
-            </Link>
-            <p className="footer-brand-desc">
-              A clean shared web dashboard for Apartment Sewa owners and
-              tenants.
-            </p>
+            <BrandLink
+              className="landing-logo"
+              logoClassName="landing-logo-icon"
+              logoSize={24}
+              nameClassName="landing-logo-title landing-logo-title-footer"
+            />
+            <p className="footer-brand-desc">Property management for the people who own, manage, and live in each home.</p>
           </div>
 
           <div className="footer-links-col">
@@ -251,7 +314,7 @@ export default function HomePage() {
             <Link href="/dashboard/maintenance" className="footer-link">
               Maintenance
             </Link>
-            <Link href="/dashboard/reports" className="footer-link">
+            <Link href="/dashboard/notices" className="footer-link">
               Notices
             </Link>
           </div>
@@ -264,7 +327,7 @@ export default function HomePage() {
             <Link href="/register" className="footer-link">
               Register
             </Link>
-            <Link href="/dashboard/profile" className="footer-link">
+            <Link href="/dashboard/settings" className="footer-link">
               Profile
             </Link>
             <Link href="/dashboard/settings" className="footer-link">
@@ -273,18 +336,15 @@ export default function HomePage() {
           </div>
 
           <div className="footer-links-col">
-            <span className="footer-links-title">Company</span>
-            <Link href="/" className="footer-link">
-              About Us
+            <span className="footer-links-title">Explore</span>
+            <Link href="/#roles" className="footer-link">
+              Who it serves
             </Link>
-            <Link href="/" className="footer-link">
-              Contact
+            <Link href="/#features" className="footer-link">
+              Capabilities
             </Link>
-            <Link href="/" className="footer-link">
-              Careers
-            </Link>
-            <Link href="/" className="footer-link">
-              Privacy Policy
+            <Link href="/#flow" className="footer-link">
+              How it works
             </Link>
           </div>
         </div>
@@ -293,14 +353,6 @@ export default function HomePage() {
           <p className="footer-copy">
             © 2026 Apartment Sewa. All rights reserved. Built for Nepal.
           </p>
-          <div className="footer-bottom-links">
-            <Link href="/" className="footer-bottom-link">
-              Terms of Service
-            </Link>
-            <Link href="/" className="footer-bottom-link">
-              Cookie Policy
-            </Link>
-          </div>
         </div>
       </footer>
     </div>

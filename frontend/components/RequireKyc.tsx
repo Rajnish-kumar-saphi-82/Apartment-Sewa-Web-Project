@@ -39,24 +39,22 @@ export default function RequireKyc({ children, fallback = "alert" }: RequireKycP
 
   // "alert" fallback (Default for wrapping buttons/sections)
   return (
-    <div style={{
-      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-      padding: "24px", background: "#f8fafc", border: "1px dashed #cbd5e1", borderRadius: "12px",
-      textAlign: "center", gap: "12px"
-    }}>
-      <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#fee2e2", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <ShieldAlert size={24} color="#ef4444" />
+    <div className="kyc-locked-state" role="status">
+      <div className="kyc-locked-icon">
+        <ShieldAlert size={22} />
       </div>
       <div>
-        <h4 style={{ margin: "0 0 4px 0", color: "#0f172a", fontSize: "16px" }}>Action Locked</h4>
-        <p style={{ margin: 0, color: "#64748b", fontSize: "13px", maxWidth: "250px" }}>
-          You must have an approved KYC to perform this action.
+        <h4 className="kyc-locked-title">KYC approval required</h4>
+        <p className="kyc-locked-copy">
+          Complete identity verification and wait for approval before generating an invoice.
         </p>
       </div>
-      <button 
+      <button
+        type="button"
         onClick={() => router.push("/dashboard/kyc")}
-        style={{ padding: "8px 16px", background: "#1a56db", color: "white", border: "none", borderRadius: "8px", fontWeight: 600, cursor: "pointer", fontSize: "13px" }}
+        className="kyc-locked-action"
       >
+        <ShieldAlert size={15} />
         Go to KYC Verification
       </button>
     </div>

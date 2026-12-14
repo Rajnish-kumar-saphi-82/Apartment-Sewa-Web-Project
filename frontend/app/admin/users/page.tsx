@@ -231,7 +231,7 @@ export default function AdminUsersPage() {
     <>
       <div className="page-header">
         <div className="page-title-area">
-          <h1 className="page-title">Admin User Management</h1>
+          <h1 className="page-title">User Management</h1>
           <p className="page-subtitle">
             View, search, create, edit, and delete Apartment Sewa users.
           </p>

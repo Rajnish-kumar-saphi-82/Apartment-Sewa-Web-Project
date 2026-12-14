@@ -37,3 +37,4 @@ export const createTicket = (data: any) => {
 };
 export const updateTicketStatus = (id: string, status: string) => axiosInstance.patch(`${API.DASHBOARD.TICKETS}/${id}/status`, { status });
 export const deleteTicket = (id: string) => axiosInstance.delete(`${API.DASHBOARD.TICKETS}/${id}`);
+

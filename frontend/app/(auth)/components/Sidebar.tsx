@@ -12,7 +12,6 @@ import {
   Megaphone,
   Settings,
   LogOut,
-  Building2,
   UserCircle,
   ShieldCheck,
   PhoneCall,
@@ -20,6 +19,7 @@ import {
   Bell,
 } from "lucide-react";
 import { useAuth } from "@/lib/context/AuthContext";
+import BrandLink from "@/app/components/BrandLink";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -34,7 +34,7 @@ export default function Sidebar() {
   const navItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     ...(user?.role === "Admin"
-      ? [{ name: "Admin Users", href: "/admin/users", icon: ShieldCheck }]
+      ? [{ name: "User Management", href: "/admin/users", icon: ShieldCheck }]
       : []),
     ...(user?.role !== "Tenant"
       ? [
@@ -62,17 +62,15 @@ export default function Sidebar() {
   return (
     <aside className="sidebar-container">
       {/* Brand Header — clicking goes to landing page */}
-      <Link href="/" style={{ textDecoration: "none" }}>
-        <div className="sidebar-brand" style={{ cursor: "pointer" }}>
-          <div className="sidebar-logo-icon">
-            <Building2 size={24} />
-          </div>
-          <div className="sidebar-brand-text">
-            <span className="sidebar-title">Apartment Sewa</span>
-            <span className="sidebar-subtitle">Management Suite</span>
-          </div>
-        </div>
-      </Link>
+      <BrandLink
+        className="sidebar-brand"
+        logoClassName="sidebar-logo-icon"
+        logoSize={40}
+        nameClassName="sidebar-title"
+        subtitle="Management Suite"
+        subtitleClassName="sidebar-subtitle"
+        textClassName="sidebar-brand-text"
+      />
 
       <nav className="sidebar-nav">
         {navItems.map((item) => {

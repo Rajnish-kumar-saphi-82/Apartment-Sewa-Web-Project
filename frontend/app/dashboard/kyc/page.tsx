@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ShieldCheck, Upload, FileText, CheckCircle2, XCircle,
   Clock, Trash2, ChevronDown, Eye, AlertCircle, Camera, UserCircle2, CheckCheck
@@ -293,12 +294,12 @@ export default function KycPage() {
               <>
                 {/* ── Profile Image Warning ── */}
                 {!hasProfileImage && (
-                  <div style={{ display: "flex", gap: "12px", padding: "14px", background: "#fff7ed", borderRadius: "10px", border: "1px solid #fed7aa", marginBottom: "20px", alignItems: "flex-start" }}>
-                    <UserCircle2 size={20} color="#ea580c" style={{ flexShrink: 0, marginTop: "2px" }} />
+                  <div className="kyc-photo-warning">
+                    <UserCircle2 size={20} />
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: "13px", color: "#9a3412" }}>Profile Photo Required</div>
-                      <div style={{ fontSize: "12px", color: "#c2410c", marginTop: "2px" }}>
-                        Please add a profile photo in <a href="/profile" style={{ color: "#ea580c", fontWeight: 600 }}>Settings → Profile</a> before submitting KYC.
+                      <div className="kyc-photo-title">Profile photo required</div>
+                      <div className="kyc-photo-copy">
+                        Add a profile photo before submitting KYC. <Link href="/dashboard/settings" className="kyc-photo-link">Open Settings</Link>
                       </div>
                     </div>
                   </div>

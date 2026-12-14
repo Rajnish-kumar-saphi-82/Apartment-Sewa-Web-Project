@@ -232,7 +232,7 @@ export default function DashboardPage() {
               <span className="stat-card-trend up">Live</span>
             </div>
             <span className="stat-card-label">Occupied Units</span>
-            <span className="stat-card-value">{occupiedCount} Units</span>
+            <span className="stat-card-value">{occupiedCount} {occupiedCount === 1 ? "Unit" : "Units"}</span>
           </div>
 
           <div className="stat-card">
@@ -242,7 +242,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <span className="stat-card-label">Vacant Units</span>
-            <span className="stat-card-value">{vacantCount} Units</span>
+            <span className="stat-card-value">{vacantCount} {vacantCount === 1 ? "Unit" : "Units"}</span>
           </div>
 
           <div className="stat-card">
@@ -264,7 +264,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <span className="stat-card-label">Pending Maintenance</span>
-            <span className="stat-card-value">{pendingMaintenance} Issues</span>
+            <span className="stat-card-value">{pendingMaintenance} {pendingMaintenance === 1 ? "Issue" : "Issues"}</span>
           </div>
         </div>
 
@@ -309,21 +309,21 @@ export default function DashboardPage() {
             <div className="chart-header">
               <span className="chart-title">Quick Actions</span>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginTop: "8px" }}>
-              <Link href="/dashboard/properties" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px", border: "1px solid #e2e8f0", borderRadius: "12px", height: "90px", color: "#1e293b", background: "#f8fafc", textDecoration: "none", transition: "all 0.2s" }} onMouseEnter={e => (e.currentTarget.style.background = "#eff6ff")} onMouseLeave={e => (e.currentTarget.style.background = "#f8fafc")}>
-                <Plus size={22} style={{ marginBottom: "6px", color: "#1a56db" }} />
+            <div className="quick-action-grid">
+              <Link href="/dashboard/properties" className="quick-action-tile blue">
+                <Plus size={22} />
                 <span style={{ fontSize: "12px", fontWeight: 600 }}>Add Unit</span>
               </Link>
-              <Link href="/dashboard/tenants" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px", border: "1px solid #e2e8f0", borderRadius: "12px", height: "90px", color: "#1e293b", background: "#f8fafc", textDecoration: "none", transition: "all 0.2s" }} onMouseEnter={e => (e.currentTarget.style.background = "#f0fdf4")} onMouseLeave={e => (e.currentTarget.style.background = "#f8fafc")}>
-                <Users size={22} style={{ marginBottom: "6px", color: "#10b981" }} />
+              <Link href="/dashboard/tenants" className="quick-action-tile green">
+                <Users size={22} />
                 <span style={{ fontSize: "12px", fontWeight: 600 }}>New Lease</span>
               </Link>
-              <Link href="/dashboard/billing" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px", border: "1px solid #e2e8f0", borderRadius: "12px", height: "90px", color: "#1e293b", background: "#f8fafc", textDecoration: "none", transition: "all 0.2s" }} onMouseEnter={e => (e.currentTarget.style.background = "#fffbeb")} onMouseLeave={e => (e.currentTarget.style.background = "#f8fafc")}>
-                <CreditCard size={22} style={{ marginBottom: "6px", color: "#f59e0b" }} />
+              <Link href="/dashboard/billing" className="quick-action-tile amber">
+                <CreditCard size={22} />
                 <span style={{ fontSize: "12px", fontWeight: 600 }}>Agreements</span>
               </Link>
-              <Link href="/dashboard/notices" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px", border: "1px solid #e2e8f0", borderRadius: "12px", height: "90px", color: "#1e293b", background: "#f8fafc", textDecoration: "none", transition: "all 0.2s" }} onMouseEnter={e => (e.currentTarget.style.background = "#fff1f2")} onMouseLeave={e => (e.currentTarget.style.background = "#f8fafc")}>
-                <MessageSquare size={22} style={{ marginBottom: "6px", color: "#ef4444" }} />
+              <Link href="/dashboard/notices" className="quick-action-tile red">
+                <MessageSquare size={22} />
                 <span style={{ fontSize: "12px", fontWeight: 600 }}>Broadcast</span>
               </Link>
             </div>
@@ -547,7 +547,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <span className="stat-card-label">Latest Notices</span>
-            <span className="stat-card-value">{notices.length} Notices</span>
+            <span className="stat-card-value">{notices.length} {notices.length === 1 ? "Notice" : "Notices"}</span>
           </div>
         </div>
 

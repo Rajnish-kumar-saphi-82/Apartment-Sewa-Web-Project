@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Search, Wrench, Plus, Upload, Check, AlertCircle, Clock, Trash2, X } from "lucide-react";
 import { getTickets as fetchTicketsApi, createTicket as addTicketApi, updateTicketStatus as updateTicketStatusApi, deleteTicket as deleteTicketApi, getUnits as fetchUnitsApi } from "@/lib/api/dashboard";
 import { useAuth } from "@/lib/context/AuthContext";
-import { handleAnalyzeImage } from "@/lib/actions/ai/gemini-action";
+import axiosInstance from "@/lib/api/axios-instance";
 import { useAlert } from "@/lib/context/AlertContext";
 
 export default function MaintenancePage() {
@@ -88,7 +88,7 @@ export default function MaintenancePage() {
       setImageFile(file);
       setImagePreview(URL.createObjectURL(file));
 
-      // Auto-analyze image for description
+      // Auto-analyze image using backend Groq Vision API
       setIsAnalyzing(true);
       try {
         const reader = new FileReader();
@@ -96,11 +96,16 @@ export default function MaintenancePage() {
         reader.onload = async () => {
           const base64Data = reader.result?.toString().split(',')[1];
           if (base64Data) {
-            const res = await handleAnalyzeImage(base64Data, file.type);
-            if (res.success && res.data) {
-              setDescription(res.data);
-            } else {
-              console.warn("Failed to analyze image description.", res.message || res);
+            try {
+              const res = await axiosInstance.post("/api/v1/dashboard/analyze-image", {
+                base64Image: base64Data,
+                mimeType: file.type,
+              });
+              if (res.data?.description) {
+                setDescription(res.data.description);
+              }
+            } catch (apiErr: any) {
+              console.warn("Image analysis failed:", apiErr?.response?.data?.message || apiErr.message);
             }
           }
           setIsAnalyzing(false);

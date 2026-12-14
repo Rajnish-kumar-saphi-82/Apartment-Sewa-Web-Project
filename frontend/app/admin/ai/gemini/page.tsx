@@ -223,6 +223,7 @@ export default function Page() {
                     <form onSubmit={handleSubmit} style={{ display: "flex", gap: "12px", alignItems: "flex-end" }}>
                         <div style={{ flex: 1, position: "relative" }}>
                             <textarea
+                                className="focus-input-frame"
                                 id="chat-prompt"
                                 value={prompt}
                                 onChange={handlePromptChange}
@@ -232,20 +233,14 @@ export default function Page() {
                                 style={{
                                     width: "100%",
                                     resize: "none",
-                                    border: "2px solid #e2e8f0",
-                                    borderRadius: "12px",
                                     padding: "12px 16px",
                                     fontSize: "14px",
                                     fontFamily: "inherit",
                                     color: "#1e293b",
                                     background: "#f8fafc",
-                                    outline: "none",
                                     lineHeight: "1.5",
                                     boxSizing: "border-box",
-                                    transition: "border-color 0.2s",
                                 }}
-                                onFocus={(e) => e.target.style.borderColor = "#1a56db"}
-                                onBlur={(e) => e.target.style.borderColor = "#e2e8f0"}
                             />
                         </div>
                         <button

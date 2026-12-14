@@ -78,4 +78,21 @@ router.get("/notifications/user/:userId", (req: Request, res: Response) => dashb
 router.patch("/notifications/:id/read", (req: Request, res: Response) => dashboardController.markNoticeRead(req, res));
 router.get("/notifications/:id", (req: Request, res: Response) => dashboardController.getNoticeById(req, res));
 
+// --- AI Image Analysis (Groq Vision) ---
+router.post("/analyze-image", async (req: Request, res: Response) => {
+  try {
+    const { base64Image, mimeType } = req.body;
+    if (!base64Image || !mimeType) {
+      return res.status(400).json({ success: false, message: "base64Image and mimeType are required." });
+    }
+
+    const { analyzeImageBase64 } = await import("../services/gemini.service.js");
+    const description = await analyzeImageBase64(base64Image, mimeType);
+    return res.json({ success: true, description });
+  } catch (err: any) {
+    console.error("[analyze-image route]", err.message);
+    return res.status(500).json({ success: false, message: "Image analysis failed." });
+  }
+});
+
 export default router;

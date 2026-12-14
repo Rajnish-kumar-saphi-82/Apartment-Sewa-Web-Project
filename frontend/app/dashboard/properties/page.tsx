@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Search, Plus, Trash2, Edit, CheckCircle, ShieldAlert, X } from "lucide-react";
 import { getUnits as fetchUnitsApi, createUnit as addUnitApi, deleteUnit as deleteUnitApi, updateUnitStatus as updateUnitStatusApi } from "@/lib/api/dashboard";
-import { getAdminUsers } from "@/lib/api/admin-users";
+import { getAdminUsers, updateAdminUser } from "@/lib/api/admin-users";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useAlert } from "@/lib/context/AlertContext";
 import RequireKyc from "@/components/RequireKyc";
@@ -17,6 +17,7 @@ export default function PropertiesPage() {
   const [units, setUnits] = useState<any[]>([]);
   const [tenants, setTenants] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
 
   // Filters / Search
   const [search, setSearch] = useState("");
@@ -73,16 +74,36 @@ export default function PropertiesPage() {
   };
 
   // 1. ADMIN VIEW: USER MANAGEMENT (Page 4)
-  const handleToggleStatus = (userId: string) => {
-    const updated = users.map(u => {
-      const currentId = u._id || u.id;
-      if (currentId === userId) {
-        const nextStatus = u.status === "Active" ? "Suspended" : "Active";
-        return { ...u, status: nextStatus };
-      }
-      return u;
-    });
-    saveUsers(updated);
+  const handleToggleVerification = async (targetUser: any) => {
+    const userId = targetUser._id || targetUser.id;
+    if (!userId) return;
+
+    const nextVerified = !Boolean(targetUser.is_verified);
+    setUpdatingUserId(userId);
+
+    try {
+      await updateAdminUser(userId, {
+        full_name:
+          targetUser.full_name || targetUser.fullName || targetUser.name || "Unknown User",
+        email: targetUser.email,
+        role: targetUser.role,
+        country_code: targetUser.country_code || "+977",
+        phone: targetUser.phone || "",
+        is_verified: nextVerified,
+      });
+      setUsers((current) =>
+        current.map((user) =>
+          (user._id || user.id) === userId
+            ? { ...user, is_verified: nextVerified }
+            : user,
+        ),
+      );
+    } catch (error) {
+      console.error("Unable to update user verification status:", error);
+      showAlert("Unable to update user verification status.", "Error");
+    } finally {
+      setUpdatingUserId(null);
+    }
   };
 
   const handleDeleteUser = async (userId: string) => {
@@ -96,7 +117,8 @@ export default function PropertiesPage() {
     const filteredUsers = users.filter(u => {
       const matchSearch = (u.full_name ?? u.name ?? "").toLowerCase().includes(search.toLowerCase()) || (u.phone ?? "").includes(search);
       const matchRole = roleFilter === "all" ? true : u.role === roleFilter;
-      const matchStatus = statusFilter === "all" ? true : u.status === statusFilter;
+      const userStatus = u.is_verified ? "Verified" : "Unverified";
+      const matchStatus = statusFilter === "all" ? true : userStatus === statusFilter;
       return matchSearch && matchRole && matchStatus;
     });
 
@@ -105,7 +127,7 @@ export default function PropertiesPage() {
         <div className="page-header">
           <div className="page-title-area">
             <h1 className="page-title">User Management</h1>
-            <p className="page-subtitle">Verify, suspend, or manage platform users</p>
+            <p className="page-subtitle">Manage platform accounts and verification</p>
           </div>
         </div>
 
@@ -136,8 +158,8 @@ export default function PropertiesPage() {
               <div className="form-select-wrapper" style={{ width: "140px" }}>
                 <select className="form-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                   <option value="all">All Status</option>
-                  <option value="Active">Active</option>
-                  <option value="Suspended">Suspended</option>
+                  <option value="Verified">Verified</option>
+                  <option value="Unverified">Unverified</option>
                 </select>
               </div>
             </div>
@@ -153,7 +175,7 @@ export default function PropertiesPage() {
                   <th>Name</th>
                   <th>Phone</th>
                   <th>Role</th>
-                  <th>Status</th>
+                  <th>Verification Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -175,18 +197,22 @@ export default function PropertiesPage() {
                         </span>
                       </td>
                       <td>
-                        <span className={`status-badge ${u.status === "Active" ? "success" : "suspended"}`}>
-                          {u.status}
+                        <span className={`status-badge ${u.is_verified ? "success" : "pending"}`}>
+                          {u.is_verified ? "Verified" : "Unverified"}
                         </span>
                       </td>
                       <td>
                         <div style={{ display: "flex", gap: "8px" }}>
                           <button
-                            onClick={() => handleToggleStatus(userId)}
-                            className="card-btn secondary"
-                            style={{ padding: "6px 12px", border: "1px solid #64748b", color: u.status === "Active" ? "#ef4444" : "#10b981", minWidth: "90px" }}
+                            onClick={() => handleToggleVerification(u)}
+                            className={`card-btn secondary admin-user-verify-btn ${u.is_verified ? "unverify" : "verify"}`}
+                            disabled={updatingUserId === userId}
                           >
-                            {u.status === "Active" ? "Suspend" : "Activate"}
+                            {updatingUserId === userId
+                              ? "Updating…"
+                              : u.is_verified
+                                ? "Unverify"
+                                : "Verify"}
                           </button>
                           <button
                             onClick={() => handleDeleteUser(userId)}
@@ -333,8 +359,8 @@ export default function PropertiesPage() {
       <div>
         <div className="page-header">
           <div className="page-title-area">
-            <h1 className="page-title">Unit Management</h1>
-            <p className="page-subtitle">Configure flats, view rent structures, and occupancy status</p>
+            <h1 className="page-title">Property Management</h1>
+            <p className="page-subtitle">Manage units, rental details, and occupancy status</p>
           </div>
           <div className="page-actions">
             <RequireKyc fallback="alert">
@@ -629,11 +655,9 @@ export default function PropertiesPage() {
   // Route Routing
   if (!user) return <div style={{ padding: "40px", textAlign: "center" }}>Loading...</div>;
 
-  if (user.role === "Admin") {
-    return renderAdminUserManagement();
-  } else if (user.role === "Owner") {
+  if (user.role === "Admin" || user.role === "Owner") {
     return renderOwnerFlatManagement();
-  } else {
-    return renderTenantResidenceInfo();
   }
+
+  return renderTenantResidenceInfo();
 }

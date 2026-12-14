@@ -190,60 +190,41 @@ export default function NotificationsPage() {
     const IconComp = n.type === "notice" ? Megaphone : n.type === "bill" ? CreditCard : Wrench;
     return (
       <div
+        className={`notification-card ${n.read ? "read" : "unread"}`}
         onClick={() => !n.read && markRead(n.id)}
-        style={{
-          display: "flex", alignItems: "flex-start", gap: "14px",
-          padding: "16px 18px",
-          borderRadius: "14px",
-          border: n.read ? "1px solid var(--border, #e2e8f0)" : `1px solid ${n.color}30`,
-          background: n.read ? "var(--card-bg, #ffffff)" : `${n.accentBg}`,
-          cursor: n.read ? "default" : "pointer",
-          transition: "all 0.18s ease",
-          position: "relative",
-          overflow: "hidden",
-        }}
-        onMouseEnter={e => { if (!n.read) e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(0,0,0,0.06)"; }}
-        onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
+        data-type={n.type}
+        aria-label={`${n.title}, ${n.read ? "read" : "unread"}`}
       >
         {/* Left accent bar for unread */}
         {!n.read && (
-          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "3px", background: n.color, borderRadius: "14px 0 0 14px" }} />
+          <div className="notification-accent" style={{ background: n.color }} />
         )}
 
         {/* Icon */}
-        <div style={{
-          width: "44px", height: "44px", borderRadius: "12px",
-          background: n.read ? "#f1f5f9" : n.accentBg,
-          border: `1px solid ${n.read ? "#e2e8f0" : n.color + "30"}`,
-          display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-        }}>
+        <div className={`notification-icon ${n.read ? "read" : "unread"}`}>
           <IconComp size={18} style={{ color: n.read ? "#94a3b8" : n.color }} />
         </div>
 
         {/* Content */}
-        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="notification-content">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{
-              fontWeight: n.read ? 500 : 700,
-              fontSize: "14px",
-              color: n.read ? "var(--text-secondary, #64748b)" : "var(--text-primary, #0f172a)",
-              lineHeight: 1.4,
-            }}>
+            <span className="notification-title">
               {n.title}
             </span>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
               {!n.read && <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: n.color, display: "inline-block" }} />}
-              <span style={{ fontSize: "11px", color: "#94a3b8", whiteSpace: "nowrap" }}>{formatTime(n.rawTime)}</span>
+              <span className="notification-time">{formatTime(n.rawTime)}</span>
             </div>
           </div>
-          <p style={{ fontSize: "12.5px", color: "var(--text-muted, #94a3b8)", margin: "5px 0 0", lineHeight: 1.6 }}>
+          <p className="notification-body">
             {n.body}
           </p>
           {!n.read && (
             <div style={{ marginTop: "10px", display: "flex", gap: "8px" }}>
               <button
                 onClick={(e) => { e.stopPropagation(); markRead(n.id); }}
-                style={{ fontSize: "11px", fontWeight: 600, color: n.color, background: "transparent", border: `1px solid ${n.color}40`, borderRadius: "6px", padding: "3px 10px", cursor: "pointer" }}
+                className="notification-mark-read"
+                style={{ color: n.color, borderColor: `${n.color}66` }}
               >
                 Mark as read
               </button>
@@ -255,7 +236,7 @@ export default function NotificationsPage() {
         <button
           onClick={(e) => dismissNotification(e, n.id)}
           title="Dismiss"
-          style={{ background: "none", border: "none", cursor: "pointer", color: "#cbd5e1", padding: "2px", borderRadius: "6px", flexShrink: 0, marginTop: "2px", lineHeight: 1 }}
+          className="notification-dismiss"
           onMouseEnter={e => (e.currentTarget.style.color = "#ef4444")}
           onMouseLeave={e => (e.currentTarget.style.color = "#cbd5e1")}
         >
@@ -286,19 +267,10 @@ export default function NotificationsPage() {
           <p className="page-subtitle">All system alerts, billing events, and announcements in one place</p>
         </div>
         <div className="page-actions">
-          <button
+            <button
+            className="notifications-mark-all"
             onClick={markAllRead}
             disabled={unreadCount === 0}
-            style={{
-              display: "flex", alignItems: "center", gap: "6px",
-              padding: "9px 18px", borderRadius: "10px",
-              border: "none",
-              background: unreadCount > 0 ? "#1a56db" : "#f1f5f9",
-              color: unreadCount > 0 ? "#fff" : "#94a3b8",
-              fontWeight: 600, fontSize: "13px",
-              cursor: unreadCount > 0 ? "pointer" : "not-allowed",
-              transition: "all 0.15s",
-            }}
           >
             <CheckCheck size={14} /> Mark all as read
           </button>

@@ -1,98 +1,115 @@
 import axios from "axios";
 import fs from "fs";
 
-const API_KEY =
-    process.env.GEMINI_API_KEY ||
-    process.env.GOOGLE_API_KEY ||
-    process.env.API_KEY ||
-    "";
-const MODELS = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-2.0-flash"];
 
-const aiApiClient = axios.create({
-    baseURL: "https://api.groq.com/openai/v1",
-    headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${GROQ_API_KEY}`
-    },
+
+
+
+const GEMINI_KEYS: string[] = [
+    process.env.GEMINI_API_KEY_1 || "",
+    process.env.GEMINI_API_KEY_2 || "",
+    process.env.GEMINI_API_KEY_3 || "",
+    process.env.GEMINI_API_KEY_4 || "",
+    process.env.GEMINI_API_KEY_5 || "",
+    process.env.GEMINI_API_KEY_6 || "",
+].filter(Boolean);
+
+// Vision model — gemini-flash-latest supports image input and has free tier available for these keys
+const VISION_MODEL = "gemini-flash-latest";
+
+const geminiClient = axios.create({
+    baseURL: "https://generativelanguage.googleapis.com",
+    headers: { "Content-Type": "application/json" },
 });
 
+// ─── Try all keys in order until one works ─────────────────────────────────
+async function callGeminiVisionWithRotation(base64Image: string, mimeType: string): Promise<string> {
+    let lastError: any;
+
+    for (let i = 0; i < GEMINI_KEYS.length; i++) {
+        const apiKey = GEMINI_KEYS[i];
+        console.log(`[Gemini Vision] Trying key ${i + 1}/${GEMINI_KEYS.length}...`);
+
+        try {
+            const response = await geminiClient.post(
+                `/v1beta/models/${VISION_MODEL}:generateContent?key=${apiKey}`,
+                {
+                    contents: [{
+                        parts: [
+                            {
+                                text: "You are a maintenance expert. Look at this image and describe the maintenance issue in 1-2 clear sentences. Be specific about what the problem is and what needs to be fixed."
+                            },
+                            {
+                                inline_data: {
+                                    mime_type: mimeType,
+                                    data: base64Image
+                                }
+                            }
+                        ]
+                    }]
+                }
+            );
+
+            const result = response.data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (result) {
+                console.log(`[Gemini Vision] ✅ Key ${i + 1} worked! Result:`, result.substring(0, 80));
+                return result;
+            }
+
+            return "AI scanning complete. No specific issues identified.";
+
+        } catch (error: any) {
+            const status = error?.response?.status;
+            const msg = error?.response?.data?.error?.message || error?.message || "Unknown";
+
+            console.warn(`[Gemini Vision] Key ${i + 1} failed (${status}): ${msg.substring(0, 80)}`);
+            lastError = error;
+
+            // Only rotate on quota/rate-limit errors (429) or permission errors (403)
+            if (status === 429 || status === 403) {
+                console.log(`[Gemini Vision] Quota hit on key ${i + 1}, trying next key...`);
+                continue; // try next key
+            }
+
+            // For other errors (400 bad request, 500 server error), stop immediately
+            break;
+        }
+    }
+
+    const errMsg = lastError?.response?.data?.error?.message || lastError?.message || "Unknown error";
+    console.error("[Gemini Vision] All keys exhausted. Last error:", errMsg);
+    return `AI scanning failed: All API keys quota exhausted. Please try again later.`;
+}
+
+// ─── Analyze image from FILE PATH (used after ticket is saved) ─────────────
 export const analyzeMaintenanceImage = async (imagePath: string): Promise<string> => {
     try {
-        if (process.env.NODE_ENV === "test") {
-            return "Test AI diagnostic result.";
-        }
-
-        if (!API_KEY) {
-            console.error("[AI Diagnostic] No API_KEY found in environment variables!");
-            return "AI scanning failed. No API key configured. Add API_KEY or GEMINI_API_KEY to Backend/.env.";
-        }
+        if (process.env.NODE_ENV === "test") return "Test AI diagnostic result.";
 
         if (!fs.existsSync(imagePath)) {
-            console.error("[AI Diagnostic] Image file not found at path:", imagePath);
-            return "AI scanning failed. Image file not found.";
+            console.error("[AI Diagnostic] Image not found:", imagePath);
+            return "AI scanning failed: Image file not found.";
         }
 
-        console.log("[AI Diagnostic] Analyzing image at path:", imagePath);
+        const base64Image = fs.readFileSync(imagePath, { encoding: "base64" });
+        const mimeType = imagePath.endsWith(".png") ? "image/png"
+            : imagePath.endsWith(".webp") ? "image/webp"
+            : "image/jpeg";
 
-        const base64Image = fs.readFileSync(imagePath, { encoding: 'base64' });
-        const mimeType = imagePath.endsWith('.png') ? 'image/png' 
-                       : imagePath.endsWith('.webp') ? 'image/webp' 
-                       : 'image/jpeg';
-
-        console.log("[AI Diagnostic] Image encoded, MIME type:", mimeType, "Base64 length:", base64Image.length);
-
-        let response;
-        const payload = {
-            contents: [
-                {
-                    parts: [
-                        { text: "Analyze this image and identify the maintenance issue in 1-2 short sentences. Be concise." },
-                        {
-                            inline_data: {
-                                mime_type: mimeType,
-                                data: base64Image
-                            }
-                        }
-                    ]
-                }
-            ]
-        };
-
-        let lastError: any;
-        for (const model of MODELS) {
-            try {
-                response = await aiApiClient.post(
-                    `/v1beta/models/${model}:generateContent?key=${API_KEY}`,
-                    payload
-                );
-                break;
-            } catch (error: any) {
-                lastError = error;
-                console.error(`[AI Diagnostic] ${model} failed:`, error?.response?.data || error?.message);
-                if (error?.response?.status && ![400, 404].includes(error.response.status)) break;
-            }
-        }
-
-        if (!response) {
-            throw lastError || new Error("Gemini API did not return a response.");
-        }
-
-        console.log("[AI Diagnostic] Got response from Groq API");
-
-        if (response.data?.choices?.[0]?.message?.content) {
-            const result = response.data.choices[0].message.content;
-            console.log("[AI Diagnostic] Result:", result);
-            return result;
-        }
-
-        console.warn("[AI Diagnostic] Response received but no text found:", JSON.stringify(response.data));
-        return "AI scanning complete. No specific issues identified.";
+        return await callGeminiVisionWithRotation(base64Image, mimeType);
 
     } catch (error: any) {
-        console.error("[AI Diagnostic] FAILED:");
-        console.error("Status:", error?.response?.status);
-        console.error("Error data:", JSON.stringify(error?.response?.data, null, 2));
-        console.error("Message:", error?.message);
-        return `AI scanning failed: ${error?.response?.data?.error?.message || error?.message || "Unknown error"}`;
+        console.error("[analyzeMaintenanceImage] Unexpected error:", error?.message);
+        return `AI scanning failed: ${error?.message || "Unknown error"}`;
+    }
+};
+
+// ─── Analyze image from BASE64 (used by /analyze-image API route) ──────────
+export const analyzeImageBase64 = async (base64Image: string, mimeType: string): Promise<string> => {
+    try {
+        return await callGeminiVisionWithRotation(base64Image, mimeType);
+    } catch (error: any) {
+        console.error("[analyzeImageBase64] Unexpected error:", error?.message);
+        return `AI scanning failed: ${error?.message || "Unknown error"}`;
     }
 };

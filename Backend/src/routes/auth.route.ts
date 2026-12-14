@@ -65,7 +65,7 @@ import { isGoogleConfigured } from "../configs/passport.js";
 // The frontend passes ?role=Tenant or ?role=Owner in the URL
 router.get("/google", (req, res) => {
   if (!isGoogleConfigured) {
-    return res.redirect("http://localhost:3000/login?error=google_not_configured");
+    return res.redirect(`${process.env.FRONTEND_URL || "https://localhost:3000"}/login?error=google_not_configured`);
   }
   // Accept role from query param (default to Tenant if not provided)
   const role = (req.query.role as string) || "Tenant";
@@ -83,7 +83,7 @@ router.get(
   "/google/callback",
   (req, res, next) => {
     if (!isGoogleConfigured) {
-      return res.redirect("http://localhost:3000/login?error=google_not_configured");
+      return res.redirect(`${process.env.FRONTEND_URL || "https://localhost:3000"}/login?error=google_not_configured`);
     }
     // Read role from state before passport strips it
     try {
@@ -97,7 +97,7 @@ router.get(
     }
     passport.authenticate("google", {
       session: false,
-      failureRedirect: "http://localhost:3000/login?error=google_failed",
+      failureRedirect: `${process.env.FRONTEND_URL || "https://localhost:3000"}/login?error=google_failed`,
     })(req, res, next);
   },
   (req, res) => {
@@ -109,12 +109,12 @@ router.get(
         role: user.role,
       });
 
-      const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+      const FRONTEND_URL = process.env.FRONTEND_URL || "https://localhost:3000";
       res.redirect(
         `${FRONTEND_URL}/auth/google/success?token=${token}&userId=${user._id}&name=${encodeURIComponent(user.full_name)}&email=${encodeURIComponent(user.email)}&role=${user.role}`
       );
     } catch (err) {
-      res.redirect("http://localhost:3000/login?error=google_failed");
+      res.redirect(`${process.env.FRONTEND_URL || "https://localhost:3000"}/login?error=google_failed`);
     }
   }
 );

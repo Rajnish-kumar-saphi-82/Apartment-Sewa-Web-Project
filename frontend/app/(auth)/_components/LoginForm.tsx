@@ -1,6 +1,5 @@
 "use client";
 import {
-  Building,
   ChevronDown,
   Mail,
   Lock,
@@ -14,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 
+import BrandLink from "@/app/components/BrandLink";
 import { login } from "@/lib/api/auth";
 
 import { LoginFormData, loginSchema } from "./schema";
@@ -25,7 +25,7 @@ export default function LoginForm() {
   const [showRolePicker, setShowRolePicker] = useState(false);
 
   const loginWithGoogle = (role: "Tenant" | "Owner") => {
-    window.location.href = `http://localhost:8090/api/v1/auth/google?role=${role}`;
+    window.location.href = `/api/v1/auth/google?role=${role}`;
   };
 
   const {
@@ -67,10 +67,13 @@ export default function LoginForm() {
   return (
     <div className="login-background">
       <div className="login-wrapper">
-        <div className="login-brand">
-          <Building className="login-brand-icon" />
-          <h1 className="login-brand-name">Apartment Sewa</h1>
-        </div>
+        <BrandLink
+          className="login-brand"
+          logoClassName="login-brand-icon"
+          logoSize={48}
+          nameClassName="login-brand-name"
+          nameTag="h1"
+        />
         <div className="login-card">
           <h2 className="login-title">Login Page</h2>
           <p className="login-subtitle">

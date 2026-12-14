@@ -4,7 +4,6 @@ import {
   Mail,
   Phone,
   Lock,
-  Building,
   Eye,
   EyeOff,
   ArrowRight,
@@ -16,6 +15,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 
+import BrandLink from "@/app/components/BrandLink";
 import { register as registerUser } from "@/lib/api/auth";
 import { COUNTRY_CODES, RegisterFormData, registerSchema } from "./schema";
 
@@ -66,50 +66,60 @@ export default function RegisterForm() {
     userType === "Owner" ? "Create Owner Account" : "Create Tenant Account";
   const subtitle =
     userType === "Owner"
-      ? "Set up your property management profile."
+      ? "Set up your owner profile."
       : "Set up your tenant profile.";
 
   return (
     <div className="register-container">
       <div className="register-left">
-        <div className="brand-container">
-          <Building className="brand-icon" />
-          <h1 className="brand-name">Apartment Sewa</h1>
+        <div className="register-heading">
+          <BrandLink
+            className="brand-container"
+            logoClassName="brand-icon"
+            logoSize={40}
+            nameClassName="brand-name"
+            nameTag="h1"
+          />
+          <h2 className="register-title">{title}</h2>
+          <p className="register-subtitle">{subtitle}</p>
         </div>
-        <h2 className="register-title">{title}</h2>
-        <p className="register-subtitle">{subtitle}</p>
 
-        <label className="user-type-label">Select User Type</label>
-        <div className="user-type-toggle">
-          <button
-            type="button"
-            onClick={() => setUserType("Owner")}
-            className={`user-type-btn ${userType === "Owner" ? "active" : ""}`}
-          >
-            Owner
-          </button>
-          <button
-            type="button"
-            onClick={() => setUserType("Tenant")}
-            className={`user-type-btn ${userType === "Tenant" ? "active" : ""}`}
-          >
-            Tenant
-          </button>
+        <div className="register-role-section">
+          <label className="user-type-label">Select User Type</label>
+          <div className="user-type-toggle">
+            <button
+              type="button"
+              onClick={() => setUserType("Owner")}
+              className={`user-type-btn ${userType === "Owner" ? "active" : ""}`}
+              aria-pressed={userType === "Owner"}
+            >
+              Owner
+            </button>
+            <button
+              type="button"
+              onClick={() => setUserType("Tenant")}
+              className={`user-type-btn ${userType === "Tenant" ? "active" : ""}`}
+              aria-pressed={userType === "Tenant"}
+            >
+              Tenant
+            </button>
+          </div>
+          {errors.userType && (
+            <p className="form-error register-user-type-error">
+              {errors.userType.message}
+            </p>
+          )}
         </div>
-        {errors.userType && (
-          <p
-            className="form-error"
-            style={{ marginTop: "-20px", marginBottom: "16px" }}
-          >
-            {errors.userType.message}
-          </p>
-        )}
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form
+          className="register-form"
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+        >
           {errors.root && <p className="form-error">{errors.root.message}</p>}
 
           {/* Full Name */}
-          <div className="form-group">
+          <div className="form-group register-field-name">
             <label className="form-label">Full Name</label>
             <div className="form-input-wrapper">
               <User className="form-input-icon" />
@@ -126,7 +136,7 @@ export default function RegisterForm() {
             )}
           </div>
 
-          <div className="form-group">
+          <div className="form-group register-field-email">
             <label className="form-label">Email Address</label>
             <div className="form-input-wrapper">
               <Mail className="form-input-icon" />
@@ -143,13 +153,17 @@ export default function RegisterForm() {
             )}
           </div>
 
-          <div className="form-group">
+          <div className="form-group register-field-phone">
             <label className="form-label">Phone Number</label>
             <div className="phone-row">
               {/* Country code dropdown */}
               <div className="phone-country">
                 <div className="form-select-wrapper">
-                  <select className="form-select" {...register("countryCode")}>
+                  <select
+                    className="form-select"
+                    aria-label="Country calling code"
+                    {...register("countryCode")}
+                  >
                     {COUNTRY_CODES.map((c) => (
                       <option key={c.code} value={c.code}>
                         {c.short} {c.code}
@@ -183,7 +197,7 @@ export default function RegisterForm() {
             )}
           </div>
 
-          <div className="form-group">
+          <div className="form-group register-field-password">
             <label className="form-label">Password</label>
             <div className="form-input-wrapper">
               <Lock className="form-input-icon" />
@@ -208,7 +222,7 @@ export default function RegisterForm() {
             )}
           </div>
 
-          <div className="form-group">
+          <div className="form-group register-field-confirm-password">
             <label className="form-label">Confirm Password</label>
             <div className="form-input-wrapper">
               <Lock className="form-input-icon" />
@@ -235,7 +249,11 @@ export default function RegisterForm() {
             )}
           </div>
 
-          <button type="submit" className="btn-primary" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="btn-primary register-submit"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Creating…" : "Create Account"}
             {!isSubmitting && <ArrowRight className="btn-arrow" />}
           </button>

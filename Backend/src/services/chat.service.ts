@@ -48,6 +48,30 @@ export class ChatService {
         .map((n: any) => `- [${n.category}] ${n.title}: ${n.content}`)
         .join("\n") || "No recent notices.";
 
+      // 5. All bills with tenant details (sorted by amount, highest first)
+      const allBills = await BillModel.find().sort({ totalCost: -1 }).limit(20).lean();
+      const billsStr = allBills.length > 0
+        ? allBills.map((b: any) =>
+            `  - Flat ${b.flatNo} | Tenant: ${b.tenantName} | Month: ${b.month} | Total: NPR ${b.totalCost?.toLocaleString()} | Status: ${b.status} | Rent: NPR ${b.rentCost} | Electricity: NPR ${b.electricityCost} | Water: NPR ${b.waterCost} | Service: NPR ${b.serviceCost}`
+          ).join("\n")
+        : "  No bills found.";
+
+      // 6. All units with tenant info
+      const allUnits = await UnitModel.find().lean();
+      const unitsStr = allUnits.length > 0
+        ? allUnits.map((u: any) =>
+            `  - Flat ${u.flatNo} | Rent: NPR ${u.rent} | Status: ${u.status}${u.tenantName ? ` | Tenant: ${u.tenantName}` : ""}${u.tenantPhone ? ` | Phone: ${u.tenantPhone}` : ""}`
+          ).join("\n")
+        : "  No units found.";
+
+      // 7. All maintenance tickets
+      const allTickets = await TicketModel.find().sort({ created_at: -1 }).limit(10).lean();
+      const ticketsStr = allTickets.length > 0
+        ? allTickets.map((t: any) =>
+            `  - Flat ${t.flatNo} | Issue: ${t.issueType} | Status: ${t.status} | Reported by: ${t.tenantName}`
+          ).join("\n")
+        : "  No tickets found.";
+
       return `
 === APARTMENT REAL-TIME DATABASE CONTEXT ===
 Property Statistics:
@@ -68,6 +92,15 @@ Maintenance Tickets:
 
 Recent Announcements/Notices:
 ${noticesStr}
+
+--- DETAILED UNIT LIST ---
+${unitsStr}
+
+--- DETAILED BILL LIST (sorted by highest amount first) ---
+${billsStr}
+
+--- RECENT MAINTENANCE TICKETS ---
+${ticketsStr}
 ===========================================
 `;
     } catch (err) {

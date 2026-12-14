@@ -1,6 +1,7 @@
 import express, { Application, Request, Response, NextFunction } from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import os from "os";
 import path from "path";
 import { PORT } from "./configs/constant.js";
 import authRoutes from "./routes/auth.route.js";
@@ -8,8 +9,8 @@ import adminUserRoutes from "./routes/admin-user.route.js";
 import dashboardRoutes from "./routes/dashboard.route.js";
 import kycEmergencyRoutes from "./routes/kyc-emergency.route.js";
 import uploadRoutes from "./routes/upload.route.js";
-import paymentRoutes from "./routes/payment.route.js";
 import chatRoutes from "./routes/chat.route.js";
+import paymentRoutes from "./routes/payment.route.js";
 import { connectToMongoDB } from "./database/mongodb.js";
 import { ApiResponseHelper } from "./utils/apihelper.util.js";
 import passport from "./configs/passport.js";
@@ -21,7 +22,7 @@ const app: Application = express();
 const corsOptions = {
   origin: [
     "http://localhost:8000",
-    "http://localhost:3000",
+    "https://localhost:3000",
     "http://localhost:3001",
   ],
   credentials: true,
@@ -30,8 +31,8 @@ const corsOptions = {
 
 app.use(cors(corsOptions)); 
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "20mb" }));
+app.use(express.urlencoded({ extended: true, limit: "20mb" }));
 app.use(passport.initialize());
 
 
@@ -47,8 +48,8 @@ app.use("/api/v1/admin/users", adminUserRoutes);
 app.use("/api/v1/dashboard", dashboardRoutes);
 app.use("/api/v1", kycEmergencyRoutes);
 app.use("/api/upload", uploadRoutes);
-app.use("/api/v1/payment", paymentRoutes);
 app.use("/api/v1/chat", chatRoutes);
+app.use("/api/v1/payment", paymentRoutes);
 app.use("/api", dashboardRoutes);
 
 app.get("/", (req: Request, res: Response) => {
@@ -85,8 +86,19 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 const startServer = async () => {
   try {
     await connectToMongoDB();
-    app.listen(PORT, () => {
+
+    const host = process.env.HOST || "0.0.0.0";
+    app.listen(PORT, host, () => {
+      const lanIps = Object.values(os.networkInterfaces())
+        .flat()
+        .filter((net) => net && net.family === "IPv4" && !net.internal)
+        .map((net) => net!.address);
+
       console.log(`Server running on http://localhost:${PORT}`);
+      console.log(`Listening on all interfaces (0.0.0.0:${PORT}) for phone/emulator access`);
+      lanIps.forEach((ip) => {
+        console.log(`  → Phone URL: http://${ip}:${PORT}/api`);
+      });
     });
   } catch (error) {
     console.error("Failed to start server", error);

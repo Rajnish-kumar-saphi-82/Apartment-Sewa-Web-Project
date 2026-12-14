@@ -55,7 +55,7 @@ class MailerService {
       return;
     }
 
-    const verificationLink = `${process.env.FRONTEND_URL || "http://localhost:3000"}/verify-email?token=${verificationToken}`;
+    const verificationLink = `${process.env.FRONTEND_URL || "https://localhost:3000"}/verify-email?token=${verificationToken}`;
 
     const info = await this.transporter.sendMail({
       from: '"Apartment Sewa" <noreply@apartmentsewa.com>', 

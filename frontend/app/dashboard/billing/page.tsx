@@ -346,17 +346,8 @@ export default function BillingPage() {
         <div className="billing-layout">
           {/* Input Form */}
           <div className="chart-card">
-            <form
-              onSubmit={handleGenerateBill}
-              style={{ display: "flex", flexDirection: "column", gap: "20px" }}
-            >
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "24px",
-                }}
-              >
+            <form onSubmit={handleGenerateBill} className="billing-form">
+              <div className="billing-field-grid">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">Select Occupied Flat</label>
                   <div className="form-select-wrapper">
@@ -403,13 +394,7 @@ export default function BillingPage() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "24px",
-                }}
-              >
+              <div className="billing-field-grid">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">
                     Previous Meter Reading (kWh)
@@ -442,13 +427,7 @@ export default function BillingPage() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "24px",
-                }}
-              >
+              <div className="billing-field-grid">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">
                     Water & Sewage flat fee (NPR)

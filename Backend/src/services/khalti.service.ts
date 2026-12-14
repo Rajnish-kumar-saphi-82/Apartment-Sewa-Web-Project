@@ -16,8 +16,8 @@ export class KhaltiService {
     }
 
     const payload = {
-      return_url: "http://localhost:3000/payment/callback",
-      website_url: "http://localhost:3000",
+      return_url: `${process.env.FRONTEND_URL || "https://localhost:3000"}/payment/callback`,
+      website_url: process.env.FRONTEND_URL || "https://localhost:3000",
       amount: bill.totalCost * 100, // convert to paisa
       purchase_order_id: bill._id.toString(),
       purchase_order_name: `Rent Bill - ${bill.flatNo} - ${bill.month}`,

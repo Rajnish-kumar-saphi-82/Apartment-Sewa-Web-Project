@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3000",
+    "dev": "next dev --experimental-https --port 3000",
     "build": "next build",
     "start": "next start",
     "test": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs",
@@ -29,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "playwright": "^1.65.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

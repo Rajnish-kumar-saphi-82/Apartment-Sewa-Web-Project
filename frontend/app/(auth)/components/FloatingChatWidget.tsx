@@ -62,7 +62,8 @@ export default function FloatingChatWidget() {
     try {
       const historyToSend = chatHistory.slice(1); // skip starter message
       const result = await sendChatMessage(trimmedPrompt, historyToSend);
-      
+
+      // Backend returns Groq response wrapped in Gemini-compatible format
       const candidateText = result.data?.data?.candidates?.[0]?.content?.parts?.[0]?.text;
       const resultData = formatMessage(candidateText);
 
@@ -71,20 +72,16 @@ export default function FloatingChatWidget() {
         {
           id: Date.now() + 1,
           role: "assistant",
-          content: resultData || "Something went wrong.",
+          content: resultData,
         },
       ]);
     } catch (error: any) {
       let friendlyMessage = "Sorry, I couldn't connect to the server. Please try again.";
-      
       if (error?.response?.status === 401 || error?.response?.status === 403) {
         friendlyMessage = "⚠️ Please log in first to use the AI assistant.";
       } else if (error?.response?.data?.message) {
         friendlyMessage = error.response.data.message;
-      } else if (error?.message && !error.message.toLowerCase().includes("network")) {
-        friendlyMessage = error.message;
       }
-      
       setChatHistory((prev) => [
         ...prev,
         {
@@ -106,9 +103,9 @@ export default function FloatingChatWidget() {
   };
 
   return (
-    <div style={{ position: "fixed", bottom: "30px", right: "30px", zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "16px" }}>
+    <div className="floating-chat-widget">
       {isOpen && (
-        <div style={{
+        <div className="floating-chat-panel" style={{
           width: "380px",
           height: "560px",
           backgroundColor: "#ffffff",
@@ -189,18 +186,17 @@ export default function FloatingChatWidget() {
           <div style={{ borderTop: "1px solid #e2e8f0", padding: "16px", backgroundColor: "#ffffff" }}>
             <form onSubmit={handleSubmit} style={{ display: "flex", gap: "10px", alignItems: "flex-end", position: "relative" }}>
               <textarea
+                className="focus-input-frame floating-chat-input"
                 value={prompt}
                 onChange={handlePromptChange}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask a question..."
                 rows={1}
                 style={{
-                  flex: 1, resize: "none", border: "1px solid #e2e8f0", borderRadius: "20px", padding: "10px 48px 10px 16px",
+                  flex: 1, resize: "none", borderRadius: "20px", padding: "10px 48px 10px 16px",
                   fontSize: "14px", color: "#0f172a", backgroundColor: "#f8fafc", outline: "none",
-                  fontFamily: "inherit", lineHeight: "1.4", transition: "border-color 0.2s"
+                  fontFamily: "inherit", lineHeight: "1.4"
                 }}
-                onFocus={(e) => { e.target.style.borderColor = "#1a56db"; }}
-                onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }}
               />
               <button
                 type="submit"
@@ -224,6 +220,7 @@ export default function FloatingChatWidget() {
 
       {/* Floating Button — matches design: white circle + blue ring + building icon */}
       <button
+        className="floating-chat-launcher"
         onClick={() => setIsOpen(!isOpen)}
         style={{
           width: "96px",
