@@ -19,12 +19,32 @@ dotenv.config();
 
 const app: Application = express();
 
+// const corsOptions = {
+//   origin: [
+//     "http://localhost:8000",
+//     "https://localhost:3000",
+//     "http://localhost:3001",
+//   ],
+//   credentials: true,
+//   optionsSuccessStatus: 200,
+// };
+
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://localhost:3000",
+  "http://localhost:3001",
+  "http://localhost:8000",
+  "https://apartment-sewa-web-project.vercel.app",
+  process.env.FRONTEND_URL,
+].filter(Boolean) as string[];
+
 const corsOptions = {
-  origin: [
-    "http://localhost:8000",
-    "https://localhost:3000",
-    "http://localhost:3001",
-  ],
+  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+    if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+      return callback(null, true);
+    }
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
   optionsSuccessStatus: 200,
 };
